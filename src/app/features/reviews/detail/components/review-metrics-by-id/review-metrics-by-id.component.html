@@ -308,10 +308,20 @@
 
                     <span class="">
                       Evidenced
-                      <span class="font-semibold text-foreground">{{
-                        topMetric.evidenced || 0 | formatAmount
-                      }}</span></span
-                    >
+                      
+                      @if (weightedConfidencePercent() && (weightedConfidencePercent()[topMetric.metricCode]) && (weightedConfidencePercent()[topMetric.metricCode].evidenced != undefined)) {
+                        <span class="font-semibold text-foreground">{{
+                          (weightedConfidencePercent()[topMetric.metricCode]?.evidenced || 0) | formatAmount
+                        }}</span>
+                      }
+                      @else {
+                        <span class="font-semibold text-foreground">{{
+                          topMetric.evidenced || 0 | formatAmount
+                        }}</span>
+                      }
+                    </span>
+
+
                     <span class="text-muted-foreground/50 mx-1">|</span>
 
                     <span class="" [id]="'TopMetricRiskPct_' + topMetric.metricCode"
@@ -582,18 +592,18 @@
                       'border-border/40': !isL1Expanded(subMetric.metricCode),
                       'border-b': isL1Expanded(subMetric.metricCode),
                     }"
-                    (click)="reviewDetail()?.recordTypeName?.toLowerCase() != 'corporate' &&
+                    (click)="reviewDetail()?.recordTypeName?.toLowerCase() != 'corporatesssssss' &&
                        
                         toggleSubMetric(subMetric.metricCode)
                     "
                   >
                     <div class="flex max-w-lg items-center px-4 gap-3">
-                      @if (reviewDetail()?.recordTypeName?.toLowerCase() != 'corporate') {
+                      @if (reviewDetail()?.recordTypeName?.toLowerCase() != 'corporatesssssss') {
                         <ng-container
                           [ngTemplateOutlet]="expanderArrow"
                           [ngTemplateOutletContext]="{
                             metric: subMetric,
-                            isExpanded: reviewDetail()?.recordTypeName?.toLowerCase() != 'corporate' && isL1Expanded(subMetric.metricCode),
+                            isExpanded: reviewDetail()?.recordTypeName?.toLowerCase() != 'corporatesssssss' && isL1Expanded(subMetric.metricCode),
                           }"
                         >
                         </ng-container>
@@ -716,7 +726,7 @@
                       }
                       <span class="text-muted-foreground/50 mx-0.5">|</span>
 
-                      @if (reviewDetail()?.recordTypeName?.toLowerCase() != 'corporate') {
+                      @if (reviewDetail()?.recordTypeName?.toLowerCase() != 'corporatesssssss') {
                         <span
                           (mouseover)="
                             updateBaselineCaluclationvisiblity(subMetric.metricCode, true)
@@ -890,12 +900,13 @@
                         }
                       </div>
                       <span class="font-semibold text-[hsl(var(--aepw-blue))]">{{
-                        riskAdjustedValue(subMetric)
+                        subMetric.adjustedValue | formatAmount
                       }}</span>
                       <!-- <span class="text-muted-foreground">Risk Adj <span class="font-semibold text-[hsl(var(--aepw-orange))]">{{ formatNumber(subMetric.riskAdjustmentTonnes) }}</span></span> -->
                     </div>
                     <div class="align-center flex gap-4 justify-center">
-                      @if (topMetric.allowAction) {
+                      @if (allowViewEvidenceForLibrary())
+                      {
                         @if (subMetric.isValorisationRequired) {
                           <span class="text-[10px] text-muted-foreground whitespace-nowrap"
                             >Type of Valorization </span
@@ -914,19 +925,43 @@
                           </select>
                         }
                       }
-                      @else { <!-- false dropdown with static value --> 
-                        <span class="text-[10px] text-muted-foreground whitespace-nowrap"
-                          >Type of Valorization </span
-                        >
-                        @for (opt of valorizationOptions(); track opt) {
-                          @if (opt.id == subMetric.valorisationTypeId) {
-                            <div 
-                              class="h-6 rounded border border-input bg-background px-2.5 text-[11px] outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                            
-                            >{{ opt.description }}</div>
+                      @else {
+                        @if (topMetric.allowAction) {
+                          @if (subMetric.isValorisationRequired) {
+                            <span class="text-[10px] text-muted-foreground whitespace-nowrap"
+                              >Type of Valorization </span
+                            >
+                            <select
+                              [(ngModel)]="subMetric.valorisationTypeId"
+                              (change)="updateVt(subMetric.metricCode, $event)"
+                              (click)="$event.stopPropagation()"
+                              class="h-6 rounded border border-input bg-background px-1.5 text-[11px] outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                              [disabled]="updatingVT()[subMetric.metricCode]"
+                            >
+                              <option value="" disabled>Select...</option>
+                              @for (opt of valorizationOptions(); track opt) {
+                                <option [value]="opt.id">{{ opt.description }}</option>
+                              }
+                            </select>
                           }
                         }
-                      }
+                        @else { <!-- false dropdown with static value --> 
+                          @if (subMetric.isValorisationRequired || subMetric.valorisationTypeId) {
+                            <span class="text-[10px] text-muted-foreground whitespace-nowrap"
+                              >Type of Valorization </span
+                            >
+                          }
+                          
+                          @for (opt of valorizationOptions(); track opt) {
+                            @if (opt.id == subMetric.valorisationTypeId) {
+                              <div 
+                                class="h-6 rounded border border-input bg-background px-2.5 text-[11px] outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                              
+                              >{{ opt.description }}</div>
+                            }
+                          }
+                        }
+                    }
                     </div>
                   </button>
 
@@ -1042,19 +1077,28 @@
                               class="font-semibold text-foreground"
                               [class.opacity-50]="updatingRawValue()[subMetric.metricCode]"
                             >
-                              {{ subMetric.evidenced || 0 | formatAmount }}
+                              @if (weightedConfidencePercent() && weightedConfidencePercent()[subMetric.metricCode]) {
+                                {{ weightedConfidencePercent()[subMetric.metricCode].evidenced || 0 | formatAmount }} 
+                              }
+                              @else {
+                                {{ 0 | formatAmount }}
+                              }
                             </span>
 
                             <span class="text-muted-foreground/50 mx-0.5">|</span>
 
                             <span class="text-xs font-bold text-foreground"> Evidenced % </span>
-
-                             @if (weightedConfidencePercent() && weightedConfidencePercent()[subMetric.metricCode]) {
-                               <span class="font-semibold text-foreground">
-
-                                 {{ weightedConfidencePercent()[subMetric.metricCode].evidencedPercent || 0 | formatAmount }}%
-                                </span>
+                            
+                            <span class="font-semibold text-foreground">
+                              
+                              @if (weightedConfidencePercent() && weightedConfidencePercent()[subMetric.metricCode]) {
+                                {{ weightedConfidencePercent()[subMetric.metricCode].evidencedPercent || 0 | formatAmount }}% 
                               }
+                              
+                              @else {
+                                {{ 0 | formatAmount }}%  
+                              }
+                            </span>
 
                             <span
                               class="font-semibold text-foreground"
@@ -1082,6 +1126,9 @@
                               @else  {
                                 @if (weightedConfidencePercent() && weightedConfidencePercent()[subMetric.metricCode]) {
                                   {{ weightedConfidencePercent()[subMetric.metricCode].weightedConfidencePercent || 0 | formatAmount }}%
+                                }
+                                @else {
+                                  {{ 0 | formatAmount }}%
                                 }
                               }
                               <!-- {{ subMetric.riskOriginal }} 
@@ -1248,7 +1295,7 @@
                                     <div
                                       class="flex align-items-center justify-end items-center gap-1"
                                     >
-                                      @if (allowViewEvidence()) {
+                                      @if (allowViewEvidence() || allowViewEvidenceForLibrary()) {
                                         <button
                                           (click)="viewEvidence(evidence)"
                                           type="button"
@@ -1805,7 +1852,6 @@
                         @if (
                           canReassignUser() &&
                           row.status == 'Pending' &&
-                          sourcePage() != reviewMetricsByIdSourceNames.ProjectLibrary &&
                           row.stageDisplayName != 'Admin'
                         ) {
                           <button

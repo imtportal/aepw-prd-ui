@@ -15,6 +15,7 @@
       }
       <ui-button
         (clicked)="onEditOrSave()"
+        [hidden]="isFromLibrary()"
         [disabled]="saving()"
         styleClass="flex min-h-10 items-center gap-2 rounded-lg bg-[hsl(var(--aepw-blue))] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[hsl(var(--aepw-blue)/0.9)] disabled:cursor-not-allowed disabled:opacity-60"
       >

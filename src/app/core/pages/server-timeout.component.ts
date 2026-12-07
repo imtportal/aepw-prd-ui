@@ -1,23 +1,25 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import { ErrorMessageService } from '../auth/services/error-message.service';
 @Component({
   selector: 'app-server-timeout',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-6 text-center">
-      <h1 class="text-3xl font-semibold">Server unavailable</h1>
+      <h1 class="text-3xl font-semibold">Unable to complete your request</h1>
 
       <p class="max-w-xl text-xl text-gray-600">
-        We are having trouble connecting to the server. The service may be temporarily
-        unavailable.<br />
-        Please check your connection and refresh the page to try again.
+        {{
+          errorMessageService.message() ??
+            'We could not complete your request. Please try again later.'
+        }}
       </p>
     </section>
   `,
 })
 export class ServerTimeoutComponent implements OnInit {
+  readonly errorMessageService = inject(ErrorMessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 

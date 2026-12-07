@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, catchError, distinctUntilChanged, finalize, map, switchMap } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe, NgClass } from '@angular/common';
 import {
   EvidenceDataType,
@@ -70,6 +70,24 @@ export class EvidenceReviewComponent implements OnInit, HasUnsavedChanges {
   protected readonly canSaveEvidenceReview = computed(() =>
     this.actionAccess().some((action) => action.key === 'SAVE' && action.value),
   );
+  
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  protected readonly isFromLibrary = computed(() => {
+    const fromParam = this.queryParams().get('from');
+    if (fromParam === 'library') {
+      return true;
+    }
+    
+    const returnUrl = this.queryParams().get('returnUrl');
+    if (returnUrl?.includes('from=library')) {
+      return true;
+    }
+    
+    return false;
+  });
   // Pagination
   readonly currentPage = signal(1);
 

@@ -20,6 +20,7 @@ export interface ReviewMetricsByIdAction {
 export enum ReviewMetricsByIdActionNames {
   Recall = 'recall',
   GoBack = 'goback',
+  RefreshEvidenceStatus = 'refreshEvidenceStatus',
 }
 
 export enum ReviewMetricsByIdSourceNames {

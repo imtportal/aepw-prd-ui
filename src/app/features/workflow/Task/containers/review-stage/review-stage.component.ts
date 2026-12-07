@@ -78,7 +78,7 @@ export class ReviewStageComponent implements OnInit {
     { key: 'topLevelMetric', header: 'TLM', sortable: true },
     { key: 'reviewStage', header: 'Review Stage', sortable: true },
     { key: 'program', header: 'Program', sortable: true },
-    {key : 'assignedUser', header: 'Assigned User', sortable: true},
+    { key: 'assignedUserName', header: 'Assigned User', sortable: true },
     { key: 'approverName', header: 'Approver Name', sortable: true },
     { key: 'updatedOn', header: 'Updated On', sortable: true },
   ];

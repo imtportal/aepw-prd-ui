@@ -59,6 +59,8 @@
           [fromDate]="metricsFromDate()"
           [toDate]="metricsToDate()"
           [reviewId]="reviewId"
+          [allowViewEvidence]="false"
+          [allowViewEvidenceForLibrary]="projectLibraryPermissions()[projectLibraryPermissionKeys.VIEWEVIDENCEEXTRACTION]"
           [sourcePage]="reviewMetricsByIdSourceNames.ProjectLibrary"
           [showViewProgressButton]="projectLibraryPermissions()[projectLibraryPermissionKeys.TRACKPROGRESS]"
           [showRecallButton]="projectLibraryPermissions()[projectLibraryPermissionKeys.RECALL]"

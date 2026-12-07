@@ -36,8 +36,8 @@ export const routes: Routes = [
           import('./core/pages/unauthorized.component').then((m) => m.UnauthorizedComponent),
       },
       {
-        path: 'server-timeout',
-        data: { title: 'Server Timeout' },
+        path: 'error',
+        data: { title: 'Error' },
         loadComponent: () =>
           import('./core/pages/server-timeout.component').then((m) => m.ServerTimeoutComponent),
       },

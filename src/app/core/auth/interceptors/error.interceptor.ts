@@ -3,10 +3,14 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, from, switchMap, tap, throwError } from 'rxjs';
 
-import { AuthenticationRequiredError, AuthRecoveryService } from '../services/auth-recovery.service';
+import {
+  AuthenticationRequiredError,
+  AuthRecoveryService,
+} from '../services/auth-recovery.service';
 import { isRecoverableUnauthorized } from '../utils/auth.utils';
 import { isProtectedRequest } from './auth.interceptor';
 import { AuthService } from '../services/auth.service';
+import { ErrorMessageService } from '../services/error-message.service';
 
 // Prevent concurrent API 401 responses from triggering repeated navigation.
 let errorNavigationInProgress = false;
@@ -19,6 +23,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const recovery = inject(AuthRecoveryService);
   const router = inject(Router);
   const auth = inject(AuthService);
+  const errorMessageService = inject(ErrorMessageService);
   return next(req).pipe(
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
@@ -49,6 +54,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 if (event.type === HttpEventType.Response) {
                   // Backend successfully responded to the renewed token.
                   recovery.reset();
+                  errorMessageService.clearMessage();
                 }
               }),
               catchError((retryError: unknown) => {
@@ -72,8 +78,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           }
 
           if (result.status === 'unavailable') {
+            errorMessageService.setMessage(
+              'Unable to connect to the authentication service. Please try again.',
+            );
             if (!auth.isAuthorizationInitializationInProgress()) {
-              navigateToErrorPage(router, '/server-timeout');
+              navigateToErrorPage(router, '/error');
             }
           } else {
             if (!auth.isAuthorizationInitializationInProgress()) {

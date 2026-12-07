@@ -1,8 +1,8 @@
 <div class="flex flex-col gap-6">
   <div class="flex flex-wrap gap-4">
   
-    <ui-button variant="outline" (clicked)="backToReviewTasks()">
-      Back to Review Tasks
+    <ui-button  variant="outline" (clicked)="backToReviewTasks()">
+      Back
     </ui-button>
   </div>
 
@@ -145,7 +145,7 @@
         [ngModel]="reviewScope()"
         (ngModelChange)="onReviewScopeChange($event)"
       >
-        <option value="current">Pending Stage</option>
+        <option value="current">Current Stage</option>
         <option value="all">All Stages</option>
       </select>
     </div>

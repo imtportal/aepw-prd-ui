@@ -696,6 +696,11 @@ export class ReviewDetailPageComponent {
     if ($event.actionName == ReviewMetricsByIdActionNames.GoBack) {
       this.goBack();
     }
+
+    if ($event.actionName == ReviewMetricsByIdActionNames.RefreshEvidenceStatus) {
+    // this.refreshReviewMetricsData.set(!this.refreshReviewMetricsData());
+      // this.load
+    }
   } 
 
   goBack(): void {
@@ -720,7 +725,7 @@ export class ReviewDetailPageComponent {
   }
 
   baselineRawValueForMetricIds_RSUpdated($event: Map<number, UpdateReviewMetricsValuesDto > ) {
-    
+    this.refreshReviewMetricsData.set(!this.refreshReviewMetricsData());
     
     this.baselineRawValueForMetricIds_RS = $event;
   }

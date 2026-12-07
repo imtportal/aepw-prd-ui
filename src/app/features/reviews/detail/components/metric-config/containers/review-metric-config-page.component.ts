@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal, ViewChild } from '@angular/core';
+ import { Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -7,7 +7,7 @@ import { map, mergeMap, take, tap } from 'rxjs/operators';
 import {
   LucideAngularModule, LucideIconProvider, LUCIDE_ICONS,
   ArrowLeft, ChevronRight, Save, X,
-  LoaderCircle,
+  LoaderCircle, ArrowUp
 } from 'lucide-angular';
 import { Metric } from '../../../../../admin/models/metric-old.model';
 import { MetricRow, ReviewDto, ReviewMetricDto, ReviewMetricsByIdSourceNames } from '../../review-metrics-by-id/review-metrics-by-id.types';
@@ -34,12 +34,13 @@ interface MetricGroup {
   imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   providers: [
     { provide: LUCIDE_ICONS, multi: true,
-      useValue: new LucideIconProvider({ ArrowLeft, ChevronRight, Save, LoaderCircle, X }) },
+      useValue: new LucideIconProvider({ ArrowLeft, ChevronRight, Save, LoaderCircle, ArrowUp, X }) },
   ],
   templateUrl: './review-metric-config-page.component.html',
 })
 
 export class ReviewMetricConfigPageComponent {
+  @ViewChild('actionButtonsContainer') actionButtonsContainer: any;
   
   private readonly router      = inject(Router);
   private readonly authStateService = inject(AuthStateService);
@@ -49,6 +50,8 @@ export class ReviewMetricConfigPageComponent {
   private readonly toastSvc   = inject(ToastService);
   // private readonly categorySvc = inject(MetricCategoryService);
   private readonly reviewSvc   = inject(ReviewService);
+
+  protected showFloatingActionButtons = signal<boolean>(false);
 
   protected savingMetricsConfig = signal(false);
   
@@ -77,6 +80,10 @@ export class ReviewMetricConfigPageComponent {
   // );
 
   constructor() {
+    window.addEventListener('scroll', () => {
+      this.updateShowFloatingActionButtons();
+    });
+
     effect(() => {
       const filteredMetrics = this.filteredMetrics();
       const reviewDetail = this.reviewDetail();
@@ -335,5 +342,13 @@ export class ReviewMetricConfigPageComponent {
     this.router.navigate(['/reviews', this.id(), stage]);
   }
 
+  updateShowFloatingActionButtons() {
+    console.log('actionButtonsContainer', this.actionButtonsContainer)
+    if (this.actionButtonsContainer) {
+      this.showFloatingActionButtons.set(window.scrollY > this.actionButtonsContainer.nativeElement.clientHeight);
+      return;
+    }
+    this.showFloatingActionButtons.set(window.scrollY > 100);
+  }
   
 }

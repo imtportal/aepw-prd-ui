@@ -13,7 +13,8 @@ import {
   timeout,
   TimeoutError,
 } from 'rxjs';
-
+import { ErrorMessageService } from '../services/error-message.service';
+import { getApiErrorMessage } from '../utils/api-error.util';
 import {
   AuthenticationRequiredError,
   AuthRecoveryResult,
@@ -25,7 +26,7 @@ import { AuthService } from '../services/auth.service';
 
 export const AUTHENTICATION_ERROR_URL = '/authentication-error';
 export const UNAUTHORIZED_URL = '/unauthorized';
-export const SERVER_TIMEOUT_URL = '/server-timeout';
+export const SERVER_TIMEOUT_URL = '/error';
 
 const PAGE_ACCESS_TIMEOUT_MS = 10_000;
 
@@ -39,6 +40,7 @@ const isServiceUnavailable = (error: unknown): boolean =>
 export const authGuard: CanActivateFn = (route, state): Observable<boolean | UrlTree> | UrlTree => {
   const authState = inject(AuthStateService);
   const authorizationService = inject(AuthorizationService);
+  const errorMessageService = inject(ErrorMessageService);
   const recovery = inject(AuthRecoveryService);
   const router = inject(Router);
   const auth = inject(AuthService);
@@ -65,6 +67,9 @@ export const authGuard: CanActivateFn = (route, state): Observable<boolean | Url
         return false;
 
       case 'unavailable':
+        errorMessageService.setMessage(
+          'Unable to connect to the authentication service. Please try again.',
+        );
         // Identity provider/network is temporarily unavailable.
         return serverTimeout;
 
@@ -82,27 +87,43 @@ export const authGuard: CanActivateFn = (route, state): Observable<boolean | Url
     }
 
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 401) {
-        return authenticationError;
-      }
+      if (error.status === 401) return authenticationError;
 
       if (error.status === 403 || error.status === 404) {
         return denied;
       }
-    }
 
-    if (isServiceUnavailable(error)) {
+      if (error.status === 0) {
+        errorMessageService.setMessage(
+          'Unable to connect to the server. Please check your internet connection and try again.',
+        );
+        return serverTimeout;
+      }
+
+      if (error.status >= 500) {
+        errorMessageService.setMessage(
+          getApiErrorMessage(error) ?? 'The service is temporarily unavailable. Please try again.',
+        );
+        return serverTimeout;
+      }
+
+      errorMessageService.setMessage(
+        getApiErrorMessage(error) ?? 'We could not complete your request. Please try again.',
+      );
+
       return serverTimeout;
     }
+
+    errorMessageService.setMessage('An unexpected error occurred. Please try again later.');
 
     return serverTimeout;
   };
 
   const initializationError = auth.getAuthorizationInitializationError();
 
- if (initializationError) {
-   return of(classifyAuthorizationFailure(initializationError));
- }
+  if (initializationError) {
+    return of(classifyAuthorizationFailure(initializationError));
+  }
   const pageKey = route.data['pageKey'] as string | undefined;
 
   if (!pageKey) {
@@ -123,7 +144,10 @@ export const authGuard: CanActivateFn = (route, state): Observable<boolean | Url
       timeout(PAGE_ACCESS_TIMEOUT_MS),
 
       // The backend accepted the token.
-      tap(() => recovery.reset()),
+      tap(() => {
+        recovery.reset();
+        errorMessageService.clearMessage();
+      }),
 
       map((response) => {
         const access = response?.success === false ? null : response?.data;
@@ -142,7 +166,6 @@ export const authGuard: CanActivateFn = (route, state): Observable<boolean | Url
 
       if (error instanceof HttpErrorResponse) {
         if (error.status === 401) {
-          // The interceptor may already have started an MSAL redirect.
           return of(recovery.isRedirectInProgress() ? false : authenticationError);
         }
 
@@ -150,14 +173,47 @@ export const authGuard: CanActivateFn = (route, state): Observable<boolean | Url
           recovery.reset();
           return of(denied);
         }
-      }
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          recovery.reset();
+          errorMessageService.setMessage(getApiErrorMessage(error) ?? 'Resource not found.');
+          return of(router.createUrlTree(['/error']));
+        }
+        if (error.status === 0) {
+          errorMessageService.setMessage(
+            'Unable to connect to the server. Please check your internet connection and try again.',
+          );
 
-      if (isServiceUnavailable(error)) {
+          return of(serverTimeout);
+        }
+
+        if (error.status >= 500) {
+          errorMessageService.setMessage(
+            getApiErrorMessage(error) ??
+              'The service is temporarily unavailable. Please try again.',
+          );
+
+          return of(serverTimeout);
+        }
+
+        // Other HTTP errors: display the backend message.
+        errorMessageService.setMessage(
+          getApiErrorMessage(error) ?? 'We could not complete your request. Please try again.',
+        );
+
         return of(serverTimeout);
       }
 
-      // Unexpected failures must not be presented as permission denial.
+      if (error instanceof TimeoutError) {
+        errorMessageService.setMessage(
+          'The page access request took longer than expected. Please try again.',
+        );
+
+        return of(serverTimeout);
+      }
+
       console.error(`[AuthGuard] Page access check failed for '${pageKey}':`, error);
+
+      errorMessageService.setMessage('An unexpected error occurred. Please try again later.');
 
       return of(serverTimeout);
     }),

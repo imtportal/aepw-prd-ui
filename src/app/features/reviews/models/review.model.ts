@@ -422,6 +422,8 @@ export interface WeightedConfidenceScorePercentDTO {
   weightedConfidenceScore: number;
   weightedConfidencePercent: number;
   evidencedPercent: number;
+
+  evidenced?: number 
 }
 
 export interface ReviewDto {

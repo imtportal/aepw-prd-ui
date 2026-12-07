@@ -1,9 +1,37 @@
 @let saving  = savingMetricsConfig();
+@let floatingActionButtonsVisible = showFloatingActionButtons();
+
+@if (floatingActionButtonsVisible) {
+  <div class="fixed bottom-1 right-2 opacity-0.5 flex gap-1">
+    <button type="button"
+      (click)="cancelButton.click()"
+      class="flex items-center gap-1.5 bg-white rounded-md border border-border bg-transparent px-3 py-1.5 text-xs font-medium hover:bg-muted">
+      <lucide-icon name="x" [size]="12" />
+      Cancel
+    </button>
+
+    <button class="bg-[hsl(var(--aepw-blue))] disabled:opacity-50 flex font-medium gap-1.5 hover:bg-[hsl(var(--aepw-blue)/0.9)]   px-3 py-1.5 rounded-md text-white text-xs"
+      (click)="saveButton.click()"
+    >
+      @if (saving) {
+        <lucide-icon class="animate-spin" name="loader-circle" [size]="12" />
+
+      }
+
+      @else {
+        <lucide-icon name="save" [size]="12" />
+      }
+      Save Changes
+      <!-- {{floatingActionButtonsVisible}} -->
+    </button>
+
+  </div>
+}
 
 <div class="flex min-h-screen flex-col bg-background blur-[10[px]]">
 
   <!-- Sticky header -->
-  <div class="sticky top-0 z-20 border-b bg-card px-6 py-4 shadow-sm">
+  <div class="sticky top-0 z-20 border-b bg-card px-6 py-4 shadow-sm" #actionButtonsContainer>
 
     <!-- Breadcrumb -->
     <!-- <div class="mb-3 flex items-center gap-1">
@@ -27,14 +55,18 @@
       <div class="flex items-center gap-2">
         <button type="button"
           (click)="cancel()"
-          class="flex items-center gap-1.5 rounded-md border border-border bg-transparent px-3 py-1.5 text-xs font-medium hover:bg-muted/40">
+          class="flex items-center gap-1.5 rounded-md border border-border bg-transparent px-3 py-1.5 text-xs font-medium hover:bg-muted/40"
+          #cancelButton
+          >
           <lucide-icon name="x" [size]="12" />
           Cancel
         </button>
         <button type="button"
           [disabled]="saving"
           (click)="save()"
-          class="flex items-center gap-1.5 rounded-md bg-[hsl(var(--aepw-blue))] px-3 py-1.5 text-xs font-medium text-white hover:bg-[hsl(var(--aepw-blue)/0.9)] disabled:opacity-50">
+          class="flex items-center gap-1.5 rounded-md bg-[hsl(var(--aepw-blue))] px-3 py-1.5 text-xs font-medium text-white hover:bg-[hsl(var(--aepw-blue)/0.9)] disabled:opacity-50"
+          #saveButton
+          >
           @if (saving) {
             <lucide-icon class="animate-spin" name="loader-circle" [size]="12" />
 

@@ -266,6 +266,8 @@ export class ReviewMetricsByIdComponent {
   public allowEditRiskPercent = input<boolean>(false);
   public allowAddingEvidences = input<boolean>(false);
   public allowViewEvidence = input<boolean>(false);
+  // public allowViewEvidenceForLibrary = computed(() => this.queryParams().get('from') === 'library');
+  public allowViewEvidenceForLibrary =  input<boolean>(false);
   public allowDeleteEvidence = input<boolean>(false);
 
   protected activeCategoryCode = signal<string>('');
@@ -403,25 +405,13 @@ export class ReviewMetricsByIdComponent {
     effect((onCleanup) => {
       const refreshReviewMetricsData = this.refreshReviewMetricsData();
       this.refreshReviewData();
+      
     });
 
     effect(() => {
       const normalizedReviewId = this.normalizedReviewId()
 
-      this.weightedConfidencePercentLoading.set(true);
-      this.reviewSvc.getWeightedConfidencePercent(+normalizedReviewId)
-      .pipe(take(1))
-      .subscribe(weightedConfidenceList => {
-        const weightedConfidencePercent: { [metricCode: string]: WeightedConfidenceScorePercentDTO; } = {};
-        for (const conf of weightedConfidenceList) {
-          weightedConfidencePercent[conf.metricCode] = conf;
-        }
-
-        this.weightedConfidencePercent.set(weightedConfidencePercent);
-        this.weightedConfidencePercentLoading.set(false);
-      }, () => {
-        this.weightedConfidencePercentLoading.set(false);
-      })
+      this.updateWeightedConfidencePercent(normalizedReviewId);
     })
 
     effect((onCleanup) => {
@@ -578,8 +568,14 @@ export class ReviewMetricsByIdComponent {
       return;
     }
 
+    let pageKey = this.pageKey;
+    
+    if (this.sourcePage() == ReviewMetricsByIdSourceNames.ProjectLibrary) {
+      pageKey = 'PROJECTLIBRARY';
+    }
+    
     this.authorizationService
-      .getActionAccess(this.pageKey, userId)
+      .getActionAccess(pageKey, userId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -804,6 +800,8 @@ export class ReviewMetricsByIdComponent {
 
         // since reloading automatically brings data without selected flag, meaning it will reset any previously selected evidences
         this.evidencesSelectForSubmetric.set({})
+
+        this.updateWeightedConfidencePercent(this.normalizedReviewId());
       });
   }
 
@@ -1782,6 +1780,13 @@ export class ReviewMetricsByIdComponent {
         next: (statuses) => {
           this.applyEvidenceStatuses(statuses);
           this.refreshEvidenceConfidenceScores(statuses, userId);
+          this.updateWeightedConfidencePercent(this.normalizedReviewId());
+          // this.action.emit({
+          //   actionName: ReviewMetricsByIdActionNames.RefreshEvidenceStatus,
+          //   metricCode: '',
+          //   reviewId: +this.reviewId(),
+          // });
+
           this.toastService.success('Evidence statuses refreshed.');
         },
         error: () => this.toastService.error('Failed to refresh evidence status. Please try again.'),
@@ -1952,7 +1957,10 @@ export class ReviewMetricsByIdComponent {
 
           this.bulkDeleteEvidenceSubmetricCode.set(null);
           
-          this.refreshReviewData();
+          // this.refreshReviewData();
+          
+          const normalizedReviewId = this.normalizedReviewId()
+          this.updateWeightedConfidencePercent(normalizedReviewId);
 
           if (res[0]?.success) {
             this.toastService.success('Evidences deleted successfully.');
@@ -2489,6 +2497,25 @@ export class ReviewMetricsByIdComponent {
       }
     }
 
+  }
+
+  updateWeightedConfidencePercent(normalizedReviewId: string | number) {
+    this.weightedConfidencePercentLoading.set(true);
+    const userId = this.getUserId() || 0; 
+
+      this.reviewSvc.getWeightedConfidencePercent(+normalizedReviewId)
+      .pipe(take(1))
+      .subscribe(weightedConfidenceList => {
+        const weightedConfidencePercent: { [metricCode: string]: WeightedConfidenceScorePercentDTO; } = {};
+        for (const conf of weightedConfidenceList) {
+          weightedConfidencePercent[conf.metricCode] = conf;
+        }
+
+        this.weightedConfidencePercent.set(weightedConfidencePercent);
+        this.weightedConfidencePercentLoading.set(false);
+      }, () => {
+        this.weightedConfidencePercentLoading.set(false);
+      })
   }
 
   protected bulkDeleteEvidenceSubmetricCode = signal<string | null>(null);
