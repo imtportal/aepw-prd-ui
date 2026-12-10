@@ -335,6 +335,8 @@ export interface EvidenceDto {
   confidencePercent?: number;
   statusBadgeColor?: string;
 
+
+  avgConfidenceScore?: number;
   selected?: boolean; // UI Only
 }
 
@@ -352,6 +354,7 @@ export interface ReviewEvidenceStatusDto {
   confidenceScore?: number;
   confidencePercent?: number;
   evidencedValue: string | null;
+  avgConfidenceScore?: number;
 }
 
 export interface ReviewCommentDto {

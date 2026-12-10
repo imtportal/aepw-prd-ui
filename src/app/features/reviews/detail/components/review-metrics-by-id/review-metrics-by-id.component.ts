@@ -986,7 +986,10 @@ export class ReviewMetricsByIdComponent {
       });
   }
 
-  protected getColorClassByConfidence(confidenceScore: number): string {
+  protected getColorClassByConfidence(confidenceScore?: number): string {
+    if (!confidenceScore) {
+      return 'bg-red-100';
+    }
     const confidencePercentage = confidenceScore * 100;
 
     // if(confidencePercentage <= 0) {
@@ -1829,6 +1832,7 @@ export class ReviewMetricsByIdComponent {
                 statusBadgeColor: latest.statusBadgeColor,
                 statusTextColor: latest.statusTextColor,
                 evidencedValue: latest.evidencedValue ?? undefined,
+                avgConfidenceScore: latest.avgConfidenceScore ?? undefined,
               }
             : evidence;
         }),
