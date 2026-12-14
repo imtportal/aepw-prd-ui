@@ -84,6 +84,9 @@ export interface EvidenceDetailResponse {
   validation: EvidenceValidation;
   rawOutput: RawOutput;
   validationData: unknown[];
+
+  aiNoticeTitle?: string;
+  aiNoticeMessage?: string;
 }
 
 export interface EvidenceLineItem {

@@ -62,7 +62,22 @@
           {{ p?.description ?? '—' }}
         </p>
       </div>
+
+      <div></div>
+
+      <div>
+        <p class="text-sm font-medium text-muted-foreground">Project Folder Link</p>
+  
+        <p class="mt-0.5 text-sm text-[hsl(var(--aepw-blue))] word-wrap-anywhere">
+          <a class="hover:text-destructive hover:underline text-[hsl(var(--aepw-blue))]" [href]="dataCollectionFolderUrl() || p?.dataCollectionFolderUrl || '#'" target="_blank">
+            {{ dataCollectionFolderUrl() || p?.dataCollectionFolderUrl || '—' }}
+          </a>
+        </p>
+      </div>
     </div>
+    
+   
+     <!-- Project Folder Link -->
   } @else {
     <!-- ==================== PROJECT ==================== -->
 

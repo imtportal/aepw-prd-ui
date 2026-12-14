@@ -25,6 +25,7 @@
   }
 </div>
 
+
 <main class="min-h-screen min-w-0 max-w-full bg-[hsl(var(--background))] p-4 sm:p-6">
   @if (loading()) {
     <div
@@ -43,7 +44,18 @@
       Evidence ID is missing. Select an evidence record from a review to continue.
     </div>
   } @else if (reviewData(); as data) {
-    <div class="space-y-5">
+    
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[hsl(var(--border))] bg-white px-4 py-3 text-sm shadow-sm mt-0.5">
+      <div>
+        <b>{{ aiNoticeTitle() }}</b>
+        @if(aiNoticeTitle() && aiNoticeMessage()) {
+          <b>:</b>
+        }
+        {{ aiNoticeMessage() }}
+      </div>
+    </div>
+
+    <div class="space-y-5 mt-4">
       <header class="space-y-4">
         <div class="space-y-1">
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-[hsl(var(--aepw-blue))]">
@@ -263,7 +275,7 @@
                 </span>
               </div>
               <!-- Not required -->
-              @if (isReportingRequired(data.validation.isWithinReporting)) {
+              @if (data.validation.isWithinReporting && isReportingRequired(data.validation.isWithinReporting) && (data.headerData.extractionSummary.statusTitle?.toLowerCase() != 'duplicate')) {
                 <div
                   class="rounded-lg border px-3 py-2.5 text-sm font-medium"
                   [ngClass]="
@@ -537,4 +549,5 @@
       </details>
     </div>
   }
+  
 </main>

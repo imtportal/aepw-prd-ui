@@ -17,6 +17,7 @@ import { ActionAccess } from '../../../../core/auth/models/authorization.model';
 import { AuthorizationService, AuthStateService } from '../../../../core/auth';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { HasUnsavedChanges } from '../../../../core/guards/unsaved-changes.guard';
+import { environment } from '../../../../../environments/environment';
 
 type ExtractedFieldForm = FormGroup<{
   evidenceDetailId: FormControl<number | null>;
@@ -54,6 +55,8 @@ export class EvidenceReviewComponent implements OnInit, HasUnsavedChanges {
   private readonly toastService = inject(ToastService);
   readonly actionAccess = signal<ActionAccess[]>([]);
   private readonly pageKey = 'EVIDENCEREVIEW';
+  protected readonly aiNoticeTitle = signal<string>(""); 
+  protected readonly aiNoticeMessage = signal<string>(""); 
   // Action signals
   protected readonly canOpenOriginalEvidence = computed(() =>
     this.actionAccess().some((action) => action.key === 'OPENORIGINALEVIDENCE' && action.value),
@@ -258,6 +261,13 @@ export class EvidenceReviewComponent implements OnInit, HasUnsavedChanges {
         this.evidencedValueControl.setValue(response.evidenced?.evidencedValue ?? null);
         this.captureBaseline();
         this.applyEditMode();
+        
+        if (response.aiNoticeTitle) {
+          this.aiNoticeTitle.set(response.aiNoticeTitle);
+        }
+        if (response.aiNoticeMessage) {
+          this.aiNoticeMessage.set(response.aiNoticeMessage);
+        }
       });
   }
 
