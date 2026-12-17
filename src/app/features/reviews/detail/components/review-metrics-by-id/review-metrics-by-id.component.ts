@@ -1961,10 +1961,10 @@ export class ReviewMetricsByIdComponent {
 
           this.bulkDeleteEvidenceSubmetricCode.set(null);
           
-          // this.refreshReviewData();
+          this.refreshReviewData();
           
           const normalizedReviewId = this.normalizedReviewId()
-          this.updateWeightedConfidencePercent(normalizedReviewId);
+          // this.updateWeightedConfidencePercent(normalizedReviewId);
 
           if (res[0]?.success) {
             this.toastService.success('Evidences deleted successfully.');
@@ -2209,8 +2209,25 @@ export class ReviewMetricsByIdComponent {
 
     this.recallLoader.set(true);
     this.recallStagesLoading.set(true);
+
+    const loginContextStr = sessionStorage.getItem('loginContext');
+
+    let recalledByEmail: string | null = null;
+    let recalledBy: string | null = null;
+
+    try {
+      if (loginContextStr) {
+        const loginContext = <LoginContext>JSON.parse(loginContextStr);
+        recalledBy = loginContext?.userDetails.displayName || null;
+        recalledByEmail = loginContext?.userDetails.email || null;
+      }
+    } catch (error) {
+      recalledByEmail = null;
+      recalledBy = null;  
+    }
+
     this.reviewSvc
-      .getCurrentMetricStages([input.ReviewId], Number(metric.currentStage), metric.metricId)
+      .getCurrentMetricStages([input.ReviewId], Number(metric.currentStage), metric.metricId, recalledByEmail, recalledBy)
       .pipe(
         take(1),
         switchMap((response) => {

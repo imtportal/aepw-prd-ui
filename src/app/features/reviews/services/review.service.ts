@@ -687,11 +687,15 @@ export class ReviewService {
     reviewIds: number[],
     stageCodeId: number | null,
     metricId: number,
+    recalledByEmail?: string | null,
+    recalledBy?: string | null,
   ): Observable<ApiResponse<unknown>> {
     const params = new HttpParams()
       .set('ReviewIds', reviewIds.join(','))
       .set('StageId', stageCodeId ?? '')
-      .set('MetricId', metricId);
+      .set('MetricId', metricId)
+      .set('RecalledByEmail', recalledByEmail ?? '')
+      .set('RecalledBy', recalledBy ?? '');
     return this.http.get<ApiResponse<unknown>>(`${this.apiUrl}/ReviewGetCurrentMetricStages`, {
       params,
     });

@@ -340,8 +340,8 @@
         <div class="flex justify-end border-t border-[#D9E1E7] px-5 py-3">
 
           <button type="button" (click)="generateReport()" [disabled]="showLoading() || !canGenerateSelectedReport()" [ngClass]="{
-      'bg-green-600 hover:bg-green-700':  !showLoading(),
-      'bg-[#91C5DE]':  showLoading()
+      'bg-[hsl(var(--aepw-green))] hover:brightness-90':  !showLoading(),
+      'bg-[#5f976d]':  showLoading()
     }" class="flex
            h-[38px]
            items-center
@@ -353,7 +353,8 @@
            text-white
            transition
            disabled:cursor-not-allowed
-           disabled:opacity-50">
+           disabled:opacity-50"
+           >
 
             @if (showLoading()) {
 

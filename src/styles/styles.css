@@ -329,6 +329,10 @@
   word-break: break-word;
 }
 
+.min-height-160px {
+  min-height: 160px;
+}
+
 ::ng-deep .filter-multi-select .ng-dropdown-panel .ng-dropdown-panel-items {
   height: 220px !important;
   max-height: 220px !important;

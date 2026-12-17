@@ -9,8 +9,8 @@
     <textarea
       data-comment-input
       type="text"
-      class="h-9 w-full flex-1 rounded-md border border-input bg-card px-3 py-2 my-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none min-h-[56px]"
-      placeholder="Add a comment..."
+      class="h-9 w-full flex-1 rounded-md border border-input bg-card px-3 py-2 my-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none min-height-160px"
+      placeholder="Add a comment... (Type @ to mention someone)"
       [(ngModel)]="commentText"
       (ngModelChange)="onTextChange($event)"
       (keydown)="onKeyPress($event)" 
