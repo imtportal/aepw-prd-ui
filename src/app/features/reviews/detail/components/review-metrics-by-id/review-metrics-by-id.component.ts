@@ -1327,8 +1327,28 @@ export class ReviewMetricsByIdComponent {
     }
   }
 
-  openTopMetricActionPopup(topMetric: ReviewMetricsTopMetric) {
+  openTopMetricActionPopup(topMetric: ReviewMetricsTopMetric) { 
+    
     for (const subMetric of topMetric.l1Metrics) {
+      
+      const l1metricCode = subMetric.metricCode || '';
+      const l1RawValue = String(subMetric.rawValue || 0);
+      if (this.overrideAndOpenApprovalForTopMetric()) {
+            this.reportedLimitReachedMessage.set('');
+        // this.overrideAndOpenApprovalForTopMetric.set(null);
+      }
+      else {
+        
+        if (this.maxLimitExceededForReported(l1metricCode, l1RawValue)) {
+          this.preserveRawValueBeforeExceedingLimit(l1metricCode, +l1RawValue);
+          this.overrideAndOpenApprovalForTopMetric.set(topMetric);
+          
+          // this.showReportedLimitReachedMessage(l1Metric.reportedLimitMsg);
+          return;
+        }
+      }
+
+
       if (
         subMetric.rawValue != undefined &&
         subMetric.rawValue != null &&
@@ -1516,7 +1536,16 @@ export class ReviewMetricsByIdComponent {
   }
 
   protected updatingReportedLimitAcknowledgedBy = signal<boolean>(false);
+  protected overrideAndOpenApprovalForTopMetric = signal<ReviewMetricsTopMetric | null>(null);
   overrideReportedLimit() {
+
+    if (this.overrideAndOpenApprovalForTopMetric()) {
+      this.openTopMetricActionPopup(<ReviewMetricsTopMetric> this.overrideAndOpenApprovalForTopMetric() || {});
+      
+      this.overrideAndOpenApprovalForTopMetric.set(null);
+      return;
+    }
+
     const rawValueBeforeExceedingLimit = this.rawValueBeforeExceedingLimit();
     // console.log(815);
 
@@ -2435,6 +2464,8 @@ export class ReviewMetricsByIdComponent {
         }
       }
     }
+
+    this.overrideAndOpenApprovalForTopMetric.set(null);
 
     this.reportedLimitReachedMessage.set('');
   }
